@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban Green Spaces and Parks of Islamabad</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+body{margin:0;font-family:Georgia,serif;color:#17301f;background:#f7faf6;line-height:1.6}
+header,section,footer{max-width:900px;margin:auto;padding:12px 18px}
+h1{margin-bottom:0;line-height:1.2}
+#map{height:70vh;border-block:3px solid #1b7837}
+.key span{display:inline-block;width:14px;height:14px;margin:0 6px 0 14px;vertical-align:middle}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #b9cdbd;padding:6px;text-align:left}
+.legend{background:#fff;color:#17301f;padding:8px 10px;border:1px solid #555;font-size:13px}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:middle}
+.legend .bar{height:12px;background:linear-gradient(90deg,#a50026,#f46d43,#fee08b,#66bd63,#006837)}
+</style>
+</head>
+<body>
+<header>
+<h1>Urban green spaces and parks of Islamabad</h1>
+<p>NDVI from Sentinel-2, September to November 2026, processed in Google Earth Engine.</p>
+</header>
+<div id="map"></div>
+<section>
+<h2>Interpretation</h2>
+<p>Higher NDVI is expected along the Margalla foothills, in large parks such as F-9 and Shakarparian, and along stream corridors. Lower values are expected in commercial areas such as Blue Area, densely built sectors, roads and water. Green cover is unevenly distributed across the study area.</p>
+</section>
+<footer><p>CIIT/FA23-BRG-001/ISB, Web GIS Assignment 4</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var bounds = [[33.4942, 72.7779], [33.8033, 73.3338]];
+var map = L.map('map').fitBounds(bounds);
+var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+var ndvi = L.imageOverlay('ndvi.png', bounds, {opacity: 0.75});
+var classes = L.imageOverlay('classes.png', bounds, {opacity: 0.75}).addTo(map);
+L.control.layers({'Street map': osm}, {'Green space classes': classes, 'NDVI': ndvi},
+  {collapsed: false}).addTo(map);
+L.control.scale().addTo(map);
+var legend = L.control({position: 'bottomright'});
+legend.onAdd = function () {
+  var d = L.DomUtil.create('div', 'legend');
+  d.innerHTML = '<b>NDVI classes</b><br>' +
+    '<i style="background:#bdbdbd"></i>Non-vegetated (below 0.2)<br>' +
+    '<i style="background:#b8e186"></i>Sparse or moderate (0.2 to 0.4)<br>' +
+    '<i style="background:#1b7837"></i>Dense green (0.4 and above)<br>' +
+    '<b>NDVI</b><div class="bar"></div>0 to 0.8';
+  return d;
+};
+legend.addTo(map);
+[['F-9 (Fatima Jinnah) Park', 33.702, 73.022], ['Shakarparian', 33.690, 73.070],
+ ['Lake View Park', 33.716, 73.128]].forEach(function (p) {
+  L.circleMarker([p[1], p[2]], {radius: 6, color: '#000'}).bindTooltip(p[0]).addTo(map);
+});
+</script>
+</body>
+</html>
